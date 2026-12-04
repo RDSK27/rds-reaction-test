@@ -1,5 +1,5 @@
 /* RDS Velocidad de Reaccion - Service Worker */
-var CACHE = 'rds-reaction-v153';
+var CACHE = 'rds-reaction-v154';
 var ASSETS = [
   './',
   './index.html',
