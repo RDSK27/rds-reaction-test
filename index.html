@@ -995,7 +995,7 @@ footer {
   <button class="start-btn rank-btn" onclick="showFullRanking()" aria-label="Ranking"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 13.5v7.5M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 4H4v2a3 3 0 0 0 3 3M17 4h3v2a3 3 0 0 1-3 3"/></svg></button>
 </div>
   </div>
-  <div class="app-ver" style="margin-top:6px;padding-top:0;">v158</div>
+  <div class="app-ver" style="margin-top:6px;padding-top:0;">v159</div>
   <div id="user-name-bar" style="margin-top:8px;">
     <div style="display:flex;width:200px;gap:0;margin:0 auto;">
       <input id="user-ini-input" type="text" maxlength="3" placeholder="INI"
@@ -4724,6 +4724,17 @@ window.MPA={ surprise:true,   /* 27-nov: sin aviso de a quien le toca */
     ini:(P.get('ini')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3), dep:P.get('dep')||'',
     app:'', appName:'', opts:[], cfg:{}, hide:[], cmds:{}, trials:[], t0:0, started:false, ended:false, last:null };
   document.documentElement.classList.add('rds-lab');
+  /* Pantallas en Lab (12-dic-2026): el encabezado lo pone SuiteRDS (se quita el de la app), la entrada va seguida arriba
+     (titulo, logo, opciones, START sin recuadro negro) y "Ejercicio finalizado" sale en blanco */
+  (function(){ var st=document.createElement('style'), h='html.rds-lab ';
+    st.textContent=h+'header{display:none!important;}'
+      +h+'.rds-lab-box{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:12px auto 0!important;width:94%!important;}'
+      +h+'.home-hero-logo{display:block!important;width:100px!important;margin:4px auto 0!important;}'   /* Reaction lo esconde en pantallas bajas */
+      +h+'.rds-lab-box .app-ver{display:none!important;}'
+      +h+'#transition-overlay,'+h+'#finish-overlay,'+h+'#limite-fail-screen{background:#fff!important;}'
+      +h+'#transition-text,'+h+'#finish-overlay .finish-text{color:#111!important;}'
+      +h+'.rds-lab-tag{font:900 12px/1.5 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#b03020;border-radius:4px;padding:7px 12px;margin:0 auto 14px;text-align:center;max-width:100%;box-sizing:border-box;}';
+    document.head.appendChild(st); })();
 
   L.send=function(type,data){
     var m={src:'rds-lab', v:L.v, type:type, app:L.app, sid:L.sid, aid:L.aid, t:Date.now()}, k;
@@ -4782,13 +4793,13 @@ window.MPA={ surprise:true,   /* 27-nov: sin aviso de a quien le toca */
   L.boot=function(){
     function go(){ setTimeout(function(){
       var css=document.createElement('style');
-      css.textContent=L.hide.map(function(s){ return 'html.rds-lab '+s; }).join(',')+'{display:none!important;}'
-        +'html.rds-lab .rds-lab-tag{font:900 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#b03020;border-radius:4px;padding:6px 10px;margin:0 auto 10px;text-align:center;max-width:90%;}';
+      css.textContent=L.hide.map(function(s){ return 'html.rds-lab '+s; }).join(',')+'{display:none!important;}';
       document.head.appendChild(css);
       L.cfg=L.readCfg();
       try{ L.applyCfg(L.cfg); }catch(e){ console.error('[RDS LAB] applyCfg',e); }
       L.applyIdentity();
       if(L.afterBoot) L.afterBoot();
+      var tg=document.querySelector('.rds-lab-tag'); if(tg && tg.parentNode) tg.parentNode.classList.add('rds-lab-box');
       L.send('ready',{opts:L.opts, cfg:L.cfg, cfgTxt:L.cfgText()});
     },0); }
     if(document.readyState==='complete') go(); else window.addEventListener('load', go);
